@@ -20,9 +20,9 @@ The sample policy deliberately stays simple:
 
 | Request | Decision |
 | --- | --- |
-| Any method except `POST` | Allow |
-| `POST` to a path containing `admin` with `ADMIN_ROLE` | Allow |
-| Any other `POST` | Deny with `403` |
+| `GET`, `HEAD`, or `OPTIONS` | Allow |
+| Write method to a path containing `admin` with `ADMIN_ROLE` | Allow |
+| Other write or unknown method | Deny with `403` |
 | OPA unavailable or response malformed | Fail closed with `503` |
 
 ## Run locally

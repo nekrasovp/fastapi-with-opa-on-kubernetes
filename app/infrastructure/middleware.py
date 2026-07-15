@@ -17,7 +17,7 @@ class OPAMiddleware(BaseHTTPMiddleware):
         request: Request,
         call_next: Callable[[Request], Awaitable[Response]],
     ) -> Response:
-        if request.url.path.startswith("/health"):
+        if request.url.path == "/health" or request.url.path.startswith("/health/"):
             return await call_next(request)
 
         roles_header = request.headers.get("X-User-Roles") or request.headers.get(

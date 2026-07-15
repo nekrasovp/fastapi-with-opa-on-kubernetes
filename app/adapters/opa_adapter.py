@@ -34,6 +34,9 @@ class OPAAdapter:
                 "OPA did not return a valid authorization decision"
             ) from error
 
+        if not isinstance(payload, dict):
+            raise OPAUnavailableError("OPA response must be a JSON object")
+
         result = payload.get("result")
         if not isinstance(result, dict) or not isinstance(result.get("allow"), bool):
             raise OPAUnavailableError("OPA response is missing a boolean result.allow")

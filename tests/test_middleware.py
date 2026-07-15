@@ -30,6 +30,10 @@ def make_client(adapter: FakeOPAAdapter) -> TestClient:
     async def update_user():
         return {"status": "updated"}
 
+    @app.get("/healthcare")
+    async def non_health_route():
+        return {"status": "protected"}
+
     return TestClient(app)
 
 
@@ -41,6 +45,16 @@ def test_health_endpoint_bypasses_authorization() -> None:
 
     assert response.status_code == 200
     assert adapter.last_input is None
+
+
+def test_health_prefix_does_not_bypass_authorization() -> None:
+    adapter = FakeOPAAdapter(allowed=False)
+
+    with make_client(adapter) as client:
+        response = client.get("/healthcare")
+
+    assert response.status_code == 403
+    assert adapter.last_input is not None
 
 
 def test_denied_request_returns_forbidden() -> None:
