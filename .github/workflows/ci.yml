@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Install dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Compile Python sources
+        run: python -m compileall -q app tests
+      - name: Run Python tests
+        run: python -m pytest -q
+      - name: Validate Compose configuration
+        run: docker compose config --quiet
+      - name: Test Rego policy
+        run: docker run --rm -v "$PWD/policy:/policy:ro" openpolicyagent/opa:1.9.0-static test /policy
