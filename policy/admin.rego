@@ -1,16 +1,13 @@
 package sample
 
-import future.keywords.if
-import future.keywords.in
-
-default allow = false
+default allow := false
 
 allow if {
-    some i, "admin" in input.path
-    some j, "ADMIN_ROLE" in input.roles
-    "POST" == input.method
+    input.method in {"GET", "HEAD", "OPTIONS"}
 }
 
 allow if {
-    not "POST" == input.method
+    input.method in {"POST", "PUT", "PATCH", "DELETE"}
+    "admin" in input.path
+    "ADMIN_ROLE" in input.roles
 }

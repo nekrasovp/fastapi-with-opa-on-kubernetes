@@ -17,10 +17,16 @@ spec:
           image: fastapi-opa-app:v1
           env:
             - name: OPA_SERVER_URL
-              value: "http://opa-sidecar:8181/v1/data/sample"
+              value: "http://127.0.0.1:8181/v1/data/sample"
+            - name: OPA_HEALTH_URL
+              value: "http://127.0.0.1:8181/health?bundle=true"
           imagePullPolicy: IfNotPresent
           resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
             limits:
+              cpu: 500m
               memory: 1Gi
           ports:
             - name: http
@@ -39,9 +45,8 @@ spec:
             initialDelaySeconds: 30
             failureThreshold: 2
             periodSeconds: 1
-          # env section already exists above, removing duplicate
         - name: opa
-          image: openpolicyagent/opa:1.9.0
+          image: openpolicyagent/opa:1.9.0-static
           ports:
             - name: http
               containerPort: 8181
@@ -50,12 +55,20 @@ spec:
             - "--server"
             - "--addr=0.0.0.0:8181"
             - "/policies/admin.rego"
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
           volumeMounts:
             - readOnly: true
               mountPath: /policies
               name: example-policy
           livenessProbe:
             httpGet:
+              path: /health
               scheme: HTTP
               port: 8181
             initialDelaySeconds: 5
